@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OIBSIP — Premium Calculator | Level 2 Task 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <!-- Layered ambient background: noise + grid + aurora -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-aurora aurora-1" aria-hidden="true"></div>
+  <div class="bg-aurora aurora-2" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h3M13 12h3M8 17h3M13 17h3"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="eyebrow">OIBSIP · Level 2 · Task 01</div>
+        <h1>Precision Calculator</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="status-pill"><span class="dot"></span> Live</div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <span class="theme-icon">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Calculator card -->
+    <section class="calculator glass" aria-label="Calculator">
+      <div class="card-chrome">
+        <div class="chrome-dots"><span></span><span></span><span></span></div>
+        <div class="chrome-label">calc · session</div>
+      </div>
+      <div class="display">
+        <div class="display-grid" aria-hidden="true"></div>
+        <div class="expression" id="expression" aria-live="polite">0</div>
+        <div class="result" id="result" aria-live="polite">0</div>
+      </div>
+
+      <div class="keys" id="keys">
+        <button class="key key-clear" data-action="clear">AC</button>
+        <button class="key key-util" data-insert="(">(</button>
+        <button class="key key-util" data-insert=")">)</button>
+        <button class="key key-del" data-action="del">⌫</button>
+
+        <button class="key key-num" data-insert="7">7</button>
+        <button class="key key-num" data-insert="8">8</button>
+        <button class="key key-num" data-insert="9">9</button>
+        <button class="key key-op" data-insert="/">÷</button>
+
+        <button class="key key-num" data-insert="4">4</button>
+        <button class="key key-num" data-insert="5">5</button>
+        <button class="key key-num" data-insert="6">6</button>
+        <button class="key key-op" data-insert="*">×</button>
+
+        <button class="key key-num" data-insert="1">1</button>
+        <button class="key key-num" data-insert="2">2</button>
+        <button class="key key-num" data-insert="3">3</button>
+        <button class="key key-op" data-insert="-">−</button>
+
+        <button class="key key-num" data-insert="0">0</button>
+        <button class="key key-num" data-insert=".">.</button>
+        <button class="key key-op" data-insert="%">%</button>
+        <button class="key key-op" data-insert="+">+</button>
+
+        <button class="key key-equal" data-action="equals">=</button>
+      </div>
+    </section>
+
+    <!-- History panel -->
+    <aside class="history glass" aria-label="History">
+      <div class="history-head">
+        <div>
+          <div class="eyebrow">Session</div>
+          <h2>History</h2>
+        </div>
+        <button id="clearHistory" class="ghost-btn">Clear</button>
+      </div>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No calculations yet</li>
+      </ul>
+      <div class="history-foot">
+        <div class="kbd-row"><span class="kbd">Enter</span><span class="kbd-label">Evaluate</span></div>
+        <div class="kbd-row"><span class="kbd">Esc</span><span class="kbd-label">Clear all</span></div>
+        <div class="kbd-row"><span class="kbd">⌫</span><span class="kbd-label">Delete</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <span>Developed for Oasis Infobyte Web Development Internship</span>
+    <span class="footer-sep">·</span>
+    <span>Vanilla HTML · CSS · JS</span>
+  </footer>
+
+  <script src="./assets/script.js"></script>
+</body>
+</html>
