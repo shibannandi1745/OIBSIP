@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusBoard AI — Plan Better. Focus Deeper. Achieve Faster.</title>
+  <meta name="description" content="A premium dark-themed productivity dashboard for tasks, focus, and analytics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <!-- Ambient background -->
+  <div class="bg-orb bg-orb--1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--3" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="nav glass">
+    <div class="nav__brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6l8-4 8 4-8 4-8-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M4 12l8 4 8-4" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M4 18l8 4 8-4" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand__text">
+        <span class="brand__name">FocusBoard</span><span class="brand__ai">AI</span>
+      </div>
+    </div>
+
+    <div class="nav__search">
+      <svg class="search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="text" placeholder="Search tasks, projects, ideas…" autocomplete="off" />
+      <button type="button" class="search__clear hidden" id="searchClearBtn" aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <kbd id="searchKbd">⌘K</kbd>
+    </div>
+
+    <div class="nav__actions">
+      <div class="avatar">FB</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- COMPACT PAGE HEADER -->
+    <section class="pagehead">
+      <div class="pagehead__left">
+        <div class="badge-pill">
+          <span class="dot"></span>
+          <span id="todayDateLabel">Today</span>
+        </div>
+        <h1 class="pagehead__title">
+          Your <span class="grad-1">focus</span> board
+        </h1>
+        <p class="pagehead__sub">
+          <span id="heroPending">0</span> pending ·
+          <span id="heroPct">0%</span> complete —
+          <span id="heroMessage" class="pagehead__msg">Ready when you are.</span>
+        </p>
+      </div>
+      <div class="pagehead__bar" aria-hidden="true">
+        <div class="panel__bar"><div class="panel__bar-fill" id="heroBarFill"></div></div>
+      </div>
+    </section>
+
+    <!-- QUICK ADD — primary action -->
+    <section class="quickadd glass" aria-label="Quick add task">
+      <form id="quickAddForm" class="quickadd__form" autocomplete="off">
+        <div class="quickadd__main">
+          <span class="quickadd__plus" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <input
+            id="quickAddInput"
+            type="text"
+            maxlength="120"
+            placeholder="Add a task and press Enter…  e.g. Ship the landing page"
+            aria-label="New task title"
+          />
+          <select id="quickAddPriority" class="select select--inline" aria-label="Priority">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select id="quickAddCategory" class="select select--inline" aria-label="Category">
+            <option value="work">Work</option>
+            <option value="study">Study</option>
+            <option value="personal" selected>Personal</option>
+            <option value="health">Health</option>
+            <option value="other">Other</option>
+          </select>
+          <input type="date" id="quickAddDueDate" class="select select--inline" aria-label="Due Date" />
+          <button type="submit" class="btn btn--primary btn--sm">Add task</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="analytics" class="analytics">
+      <div class="stat glass" data-key="total">
+        <div class="stat__icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M7 9h10M7 13h10M7 17h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="stat__body">
+          <div class="stat__label">Total tasks</div>
+          <div class="stat__value" data-count="0">0</div>
+        </div>
+      </div>
+      <div class="stat glass" data-key="pending">
+        <div class="stat__icon stat__icon--blue">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="stat__body">
+          <div class="stat__label">Pending</div>
+          <div class="stat__value" data-count="0">0</div>
+        </div>
+      </div>
+      <div class="stat glass" data-key="completed">
+        <div class="stat__icon stat__icon--green">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="stat__body">
+          <div class="stat__label">Completed</div>
+          <div class="stat__value" data-count="0">0</div>
+        </div>
+      </div>
+      <div class="stat glass stat--score" data-key="score">
+        <div class="ring" id="scoreRing">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,0.08)" stroke-width="6" fill="none"/>
+            <circle id="ringFill" cx="32" cy="32" r="26" stroke="url(#ringGrad)" stroke-width="6" fill="none"
+              stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="stat__body">
+          <div class="stat__label">Productivity score</div>
+          <div class="stat__value" data-count="0">0%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLBAR / FILTERS -->
+    <section class="toolbar glass">
+      <div class="filter-group" id="categoryFilters">
+        <button class="chip is-active" data-filter="category" data-value="all">All</button>
+        <button class="chip" data-filter="category" data-value="work">Work</button>
+        <button class="chip" data-filter="category" data-value="study">Study</button>
+        <button class="chip" data-filter="category" data-value="personal">Personal</button>
+        <button class="chip" data-filter="category" data-value="health">Health</button>
+        <button class="chip" data-filter="category" data-value="other">Other</button>
+      </div>
+      <div class="filter-group filter-group--right">
+        <select class="select" id="priorityFilter" aria-label="Filter by priority">
+          <option value="all">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select class="select" id="sortBy" aria-label="Sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="priority-high">High priority first</option>
+          <option value="priority-low">Low priority first</option>
+          <option value="due-date">Due date closest first</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- TASK SECTIONS -->
+    <section class="board">
+      <div class="board__head">
+        <h2>Pending tasks <span class="count" id="pendingCount">0</span></h2>
+        <p class="muted">Active work waiting on you.</p>
+      </div>
+      <div class="task-grid" id="pendingList"></div>
+      <div class="empty empty--sm hidden" id="pendingEmpty">
+        <span class="empty__check" aria-hidden="true">✓</span>
+        <div>
+          <strong>All clear.</strong>
+          <span class="muted"> Add your next task above to keep momentum.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="board">
+      <div class="board__head">
+        <h2>Completed <span class="count" id="completedCount">0</span></h2>
+        <p class="muted">Momentum log of finished work.</p>
+      </div>
+      <div class="task-grid task-grid--done" id="completedList"></div>
+      <div class="empty empty--sm hidden" id="completedEmpty">
+        <span class="empty__check empty__check--muted" aria-hidden="true">○</span>
+        <div>
+          <strong>No wins logged yet.</strong>
+          <span class="muted"> Finish a task and it'll land here with a timestamp.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer__left">
+        <div class="logo logo--sm">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 6l8-4 8 4-8 4-8-4z" stroke="currentColor" stroke-width="1.5"/><path d="M4 12l8 4 8-4M4 18l8 4 8-4" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <span>FocusBoard AI · Crafted for deep work.</span>
+      </div>
+      <div class="footer__right">© 2026 FocusBoard Labs</div>
+    </footer>
+  </main>
+
+  <!-- TASK MODAL -->
+  <div class="modal" id="taskModal" aria-hidden="true">
+    <div class="modal__scrim" data-close></div>
+    <div class="modal__card glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__head">
+        <h3 id="modalTitle">New task</h3>
+        <button class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId" />
+        <label class="field">
+          <span>Title</span>
+          <input type="text" id="taskTitle" maxlength="120" placeholder="e.g. Ship the landing page" required />
+          <small class="field__error" id="errTitle">Title is required.</small>
+        </label>
+        <label class="field">
+          <span>Description <em>optional</em></span>
+          <textarea id="taskDescription" rows="3" maxlength="600" placeholder="Add context, links, or acceptance criteria…"></textarea>
+        </label>
+        <div class="field-row">
+          <div class="field">
+            <span>Priority</span>
+            <div class="seg" role="radiogroup" aria-label="Priority">
+              <button type="button" class="seg__opt" data-priority="high">High</button>
+              <button type="button" class="seg__opt is-active" data-priority="medium">Medium</button>
+              <button type="button" class="seg__opt" data-priority="low">Low</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Category</span>
+            <select id="taskCategory">
+              <option value="work">Work</option>
+              <option value="study">Study</option>
+              <option value="personal" selected>Personal</option>
+              <option value="health">Health</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Due Date <em>optional</em></span>
+          <input type="date" id="taskDueDate" />
+        </label>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn--primary" id="saveTaskBtn">Create task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
