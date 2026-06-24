@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuthVerse Nexus — Dashboard</title>
+  <meta name="description" content="Your secure authentication dashboard. Monitor activity, manage sessions and security settings.">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Inline mini chart library (Chart.js CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Living Background ── -->
+  <div class="bg-layer">
+    <div class="aurora-orb"></div>
+    <div class="aurora-orb"></div>
+    <div class="aurora-orb"></div>
+    <div class="aurora-orb"></div>
+    <div class="aurora-orb"></div>
+  </div>
+  <div class="noise-overlay"></div>
+  <canvas id="particles-canvas"></canvas>
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <svg style="width:0;height:0;position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%"   stop-color="#7c3aed"/>
+        <stop offset="50%"  stop-color="#06b6d4"/>
+        <stop offset="100%" stop-color="#a855f7"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!--  DASHBOARD LAYOUT                                         -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div class="page-wrapper">
+    <div class="dash-page">
+
+      <!-- ─── HEADER ─── -->
+      <header class="dash-header">
+        <div class="dash-header-left">
+          <!-- Logo -->
+          <div class="brand-logo">
+            <div class="logo-mark" style="width:34px;height:34px;border-radius:10px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px">
+                <path d="M12 2L3.5 6.5v5c0 4.8 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.7 8.5-10.5v-5L12 2z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <span class="logo-name" style="font-size:1rem">AuthVerse Nexus</span>
+          </div>
+
+          <!-- Nav links -->
+          <nav class="dash-nav">
+            <button class="nav-link active">Overview</button>
+            <button class="nav-link">Security</button>
+            <button class="nav-link">Sessions</button>
+            <button class="nav-link">Settings</button>
+          </nav>
+        </div>
+
+        <div class="dash-header-right">
+          <!-- Bell -->
+          <button class="hdr-icon-btn" id="bell-btn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span class="alert-badge" id="alert-badge"></span>
+          </button>
+
+          <!-- Avatar -->
+          <div class="user-avatar" id="user-avatar" title="Open profile">TU</div>
+        </div>
+
+        <!-- Notifications dropdown -->
+        <div class="notif-dropdown glass-panel" id="notif-dropdown">
+          <div class="notif-header">
+            <h3>Security Alerts</h3>
+            <button class="notif-clear-btn" id="notif-clear-btn">Clear all</button>
+          </div>
+          <div class="notif-list" id="notif-list"></div>
+        </div>
+      </header>
+
+      <!-- ─── BODY ─── -->
+      <div class="dash-body">
+
+        <!-- Welcome banner -->
+        <div class="welcome-banner">
+          <div class="welcome-banner-glow"></div>
+          <div class="welcome-left">
+            <h1>Welcome back, <span id="greeting-name">User</span> 👋</h1>
+            <div class="welcome-meta">
+              <div class="welcome-meta-chip">
+                <span class="live-dot"></span>
+                Session active
+              </div>
+              <div class="welcome-meta-chip" id="meta-region">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                Detecting…
+              </div>
+              <div class="welcome-meta-chip" id="meta-time" style="font-family:var(--font-mono)">
+                00:00:00
+              </div>
+            </div>
+          </div>
+          <div class="welcome-actions">
+            <button class="btn-outline" id="edit-profile-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;margin-right:5px"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Edit Profile
+            </button>
+            <button class="btn-filled" id="logout-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;margin-right:5px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Metrics grid -->
+        <div class="metrics-grid">
+
+          <div class="metric-card">
+            <div class="metric-card-accent" style="background:var(--violet)"></div>
+            <div class="metric-header-row">
+              <span class="metric-label">Total Logins</span>
+              <div class="metric-icon-box" style="color:var(--violet-light);border-color:rgba(124,58,237,0.2);background:rgba(124,58,237,0.06)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="m-logins">1</div>
+            <div class="metric-sub positive">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              All-time sessions
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-card-accent" style="background:var(--cyan)"></div>
+            <div class="metric-header-row">
+              <span class="metric-label">Last Login</span>
+              <div class="metric-icon-box" style="color:var(--cyan);border-color:rgba(6,182,212,0.2);background:rgba(6,182,212,0.06)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="metric-value mono-val" id="m-last-login">—</div>
+            <div class="metric-sub">Local time</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-card-accent" style="background:var(--success)"></div>
+            <div class="metric-header-row">
+              <span class="metric-label">Security Score</span>
+              <div class="metric-icon-box" style="color:var(--success);border-color:rgba(16,185,129,0.2);background:rgba(16,185,129,0.06)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" style="color:var(--success)">98</div>
+            <div class="metric-sub positive">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Excellent · MFA-Ready
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-card-accent" style="background:var(--purple)"></div>
+            <div class="metric-header-row">
+              <span class="metric-label">Session Status</span>
+              <div class="metric-icon-box" style="color:var(--purple);border-color:rgba(168,85,247,0.2);background:rgba(168,85,247,0.06)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" style="color:var(--success)">Active</div>
+            <div class="metric-sub positive">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 6px var(--success);display:inline-block;margin-right:4px;"></span>
+              Encrypted · Secure
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Activity chart + mini cards -->
+        <div class="content-grid">
+
+          <!-- Timeline section -->
+          <div class="section-card">
+            <div class="section-card-head">
+              <h2 class="section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Audit Log
+              </h2>
+              <span class="section-badge" id="timeline-count">0 events</span>
+            </div>
+            <div class="section-body">
+              <div class="timeline" id="timeline">
+                <div class="timeline-line"></div>
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Security ring + stats -->
+          <div class="section-card">
+            <div class="section-card-head">
+              <h2 class="section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security Rating
+              </h2>
+              <span class="section-badge">Real-time</span>
+            </div>
+            <div class="section-body">
+              <div class="security-ring-card">
+                <!-- SVG ring -->
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 120 120">
+                    <defs>
+                      <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#7c3aed"/>
+                        <stop offset="100%" stop-color="#06b6d4"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="ring-bg"   cx="60" cy="60" r="55"/>
+                    <circle class="ring-fill" cx="60" cy="60" r="55" id="ring-fill" stroke="url(#rg)"/>
+                  </svg>
+                  <div class="ring-center">
+                    <div class="ring-value">98</div>
+                    <div class="ring-grade">A+ Grade</div>
+                  </div>
+                </div>
+
+                <div class="security-stats">
+                  <div class="security-stat-row">
+                    <span class="security-stat-key">Encryption</span>
+                    <span class="security-stat-val">AES-256-GCM</span>
+                  </div>
+                  <div class="security-stat-row">
+                    <span class="security-stat-key">MFA Status</span>
+                    <span class="security-stat-val">Ready</span>
+                  </div>
+                  <div class="security-stat-row">
+                    <span class="security-stat-key">Last Audit</span>
+                    <span class="security-stat-val">Today</span>
+                  </div>
+                  <div class="security-stat-row">
+                    <span class="security-stat-key">Compliance</span>
+                    <span class="security-stat-val">SOC2 · ISO</span>
+                  </div>
+                  <div class="security-stat-row">
+                    <span class="security-stat-key">Threats Blocked</span>
+                    <span class="security-stat-val">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div><!-- /dash-body -->
+    </div><!-- /dash-page -->
+  </div><!-- /page-wrapper -->
+
+  <!-- ── EDIT PROFILE MODAL ── -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal-card">
+      <div class="modal-top-line"></div>
+      <div class="modal-head">
+        <h2>Edit Profile</h2>
+        <button class="modal-close-btn" id="modal-close-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-form">
+
+          <div class="field-group">
+            <div class="field-inner" id="fi-edit-name">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+              <label class="field-label" for="edit-name">Full Name</label>
+              <input type="text" id="edit-name" class="field-input" required>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-inner" id="fi-edit-user">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <label class="field-label" for="edit-username">Username</label>
+              <input type="text" id="edit-username" class="field-input" required>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-inner" id="fi-edit-email">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <label class="field-label" for="edit-email">Email Address</label>
+              <input type="email" id="edit-email" class="field-input" required>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" id="modal-cancel-btn">Cancel</button>
+            <button type="submit" class="btn-cta" id="save-profile-btn" style="width:auto;padding:0.65rem 1.5rem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
